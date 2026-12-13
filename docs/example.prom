@@ -1,0 +1,174 @@
+# HELP router_uptime_seconds Seconds since boot.
+# TYPE router_uptime_seconds gauge
+router_uptime_seconds 51084.92
+# HELP router_memory_total_bytes Linux memory statistic in bytes.
+# TYPE router_memory_total_bytes gauge
+router_memory_total_bytes 386908160
+# HELP router_memory_available_bytes Linux memory statistic in bytes.
+# TYPE router_memory_available_bytes gauge
+router_memory_available_bytes 214675456
+# HELP router_memory_slab_unreclaimable_bytes Linux memory statistic in bytes.
+# TYPE router_memory_slab_unreclaimable_bytes gauge
+router_memory_slab_unreclaimable_bytes 63111168
+# HELP node_load1 Linux load average.
+# TYPE node_load1 gauge
+node_load1 0.37
+# HELP node_load5 Linux load average.
+# TYPE node_load5 gauge
+node_load5 0.32
+# HELP node_load15 Linux load average.
+# TYPE node_load15 gauge
+node_load15 0.25
+# HELP node_nf_conntrack_entries Current connection tracking entries.
+# TYPE node_nf_conntrack_entries gauge
+node_nf_conntrack_entries 4377
+# HELP node_nf_conntrack_entries_limit Maximum connection tracking entries.
+# TYPE node_nf_conntrack_entries_limit gauge
+node_nf_conntrack_entries_limit 65535
+# HELP node_cpu_seconds_total CPU seconds by core and mode.
+# TYPE node_cpu_seconds_total counter
+node_cpu_seconds_total{cpu="0",mode="user"} 744.57
+node_cpu_seconds_total{cpu="0",mode="nice"} 0.00
+node_cpu_seconds_total{cpu="0",mode="system"} 784.42
+node_cpu_seconds_total{cpu="0",mode="idle"} 48850.04
+node_cpu_seconds_total{cpu="0",mode="iowait"} 0.60
+node_cpu_seconds_total{cpu="0",mode="irq"} 115.28
+node_cpu_seconds_total{cpu="0",mode="softirq"} 477.31
+node_cpu_seconds_total{cpu="0",mode="steal"} 0.00
+node_cpu_seconds_total{cpu="1",mode="user"} 827.09
+node_cpu_seconds_total{cpu="1",mode="nice"} 0.00
+node_cpu_seconds_total{cpu="1",mode="system"} 683.55
+node_cpu_seconds_total{cpu="1",mode="idle"} 49372.86
+node_cpu_seconds_total{cpu="1",mode="iowait"} 0.48
+node_cpu_seconds_total{cpu="1",mode="irq"} 24.25
+node_cpu_seconds_total{cpu="1",mode="softirq"} 130.54
+node_cpu_seconds_total{cpu="1",mode="steal"} 0.00
+node_cpu_seconds_total{cpu="2",mode="user"} 644.21
+node_cpu_seconds_total{cpu="2",mode="nice"} 0.00
+node_cpu_seconds_total{cpu="2",mode="system"} 737.36
+node_cpu_seconds_total{cpu="2",mode="idle"} 49553.73
+node_cpu_seconds_total{cpu="2",mode="iowait"} 1.12
+node_cpu_seconds_total{cpu="2",mode="irq"} 22.18
+node_cpu_seconds_total{cpu="2",mode="softirq"} 87.30
+node_cpu_seconds_total{cpu="2",mode="steal"} 0.00
+node_cpu_seconds_total{cpu="3",mode="user"} 613.17
+node_cpu_seconds_total{cpu="3",mode="nice"} 0.00
+node_cpu_seconds_total{cpu="3",mode="system"} 718.35
+node_cpu_seconds_total{cpu="3",mode="idle"} 49628.07
+node_cpu_seconds_total{cpu="3",mode="iowait"} 0.48
+node_cpu_seconds_total{cpu="3",mode="irq"} 19.00
+node_cpu_seconds_total{cpu="3",mode="softirq"} 72.63
+node_cpu_seconds_total{cpu="3",mode="steal"} 0.00
+# HELP node_network_receive_bytes_total Interface cumulative statistic.
+# TYPE node_network_receive_bytes_total counter
+node_network_receive_bytes_total{device="eth0"} 6017467233
+node_network_receive_bytes_total{device="eth1"} 0
+node_network_receive_bytes_total{device="eth2"} 147962202
+node_network_receive_bytes_total{device="eth3"} 9352973081
+node_network_receive_bytes_total{device="br-lan"} 9538588587
+node_network_receive_bytes_total{device="pppoe-wan"} 5505534940
+node_network_receive_bytes_total{device="zerotier"} 163641572
+# HELP node_network_receive_packets_total Interface cumulative statistic.
+# TYPE node_network_receive_packets_total counter
+node_network_receive_packets_total{device="eth0"} 13028146
+node_network_receive_packets_total{device="eth1"} 0
+node_network_receive_packets_total{device="eth2"} 467738
+node_network_receive_packets_total{device="eth3"} 10711796
+node_network_receive_packets_total{device="br-lan"} 12313732
+node_network_receive_packets_total{device="pppoe-wan"} 11009771
+node_network_receive_packets_total{device="zerotier"} 311020
+# HELP node_network_receive_errs_total Interface cumulative statistic.
+# TYPE node_network_receive_errs_total counter
+node_network_receive_errs_total{device="eth0"} 0
+node_network_receive_errs_total{device="eth1"} 0
+node_network_receive_errs_total{device="eth2"} 0
+node_network_receive_errs_total{device="eth3"} 0
+node_network_receive_errs_total{device="br-lan"} 0
+node_network_receive_errs_total{device="pppoe-wan"} 0
+node_network_receive_errs_total{device="zerotier"} 0
+# HELP node_network_receive_drop_total Interface cumulative statistic.
+# TYPE node_network_receive_drop_total counter
+node_network_receive_drop_total{device="eth0"} 255335
+node_network_receive_drop_total{device="eth1"} 0
+node_network_receive_drop_total{device="eth2"} 1702
+node_network_receive_drop_total{device="eth3"} 29
+node_network_receive_drop_total{device="br-lan"} 4
+node_network_receive_drop_total{device="pppoe-wan"} 0
+node_network_receive_drop_total{device="zerotier"} 0
+# HELP node_network_transmit_bytes_total Interface cumulative statistic.
+# TYPE node_network_transmit_bytes_total counter
+node_network_transmit_bytes_total{device="eth0"} 9835898986
+node_network_transmit_bytes_total{device="eth1"} 0
+node_network_transmit_bytes_total{device="eth2"} 879630304
+node_network_transmit_bytes_total{device="eth3"} 4505526684
+node_network_transmit_bytes_total{device="br-lan"} 5347319521
+node_network_transmit_bytes_total{device="pppoe-wan"} 9605227404
+node_network_transmit_bytes_total{device="zerotier"} 54776781
+# HELP node_network_transmit_packets_total Interface cumulative statistic.
+# TYPE node_network_transmit_packets_total counter
+node_network_transmit_packets_total{device="eth0"} 13030470
+node_network_transmit_packets_total{device="eth1"} 0
+node_network_transmit_packets_total{device="eth2"} 824802
+node_network_transmit_packets_total{device="eth3"} 10139361
+node_network_transmit_packets_total{device="br-lan"} 10852501
+node_network_transmit_packets_total{device="pppoe-wan"} 13016517
+node_network_transmit_packets_total{device="zerotier"} 122531
+# HELP node_network_transmit_errs_total Interface cumulative statistic.
+# TYPE node_network_transmit_errs_total counter
+node_network_transmit_errs_total{device="eth0"} 0
+node_network_transmit_errs_total{device="eth1"} 0
+node_network_transmit_errs_total{device="eth2"} 0
+node_network_transmit_errs_total{device="eth3"} 0
+node_network_transmit_errs_total{device="br-lan"} 0
+node_network_transmit_errs_total{device="pppoe-wan"} 0
+node_network_transmit_errs_total{device="zerotier"} 0
+# HELP node_network_transmit_drop_total Interface cumulative statistic.
+# TYPE node_network_transmit_drop_total counter
+node_network_transmit_drop_total{device="eth0"} 0
+node_network_transmit_drop_total{device="eth1"} 0
+node_network_transmit_drop_total{device="eth2"} 0
+node_network_transmit_drop_total{device="eth3"} 0
+node_network_transmit_drop_total{device="br-lan"} 0
+node_network_transmit_drop_total{device="pppoe-wan"} 0
+node_network_transmit_drop_total{device="zerotier"} 0
+# HELP router_thermal_zone_temperature_celsius Temperature by sensor in degrees Celsius.
+# TYPE router_thermal_zone_temperature_celsius gauge
+router_thermal_zone_temperature_celsius{zone="0"} 44.800
+router_thermal_zone_temperature_celsius{zone="1"} 45.400
+router_thermal_zone_temperature_celsius{zone="2"} 43.800
+router_thermal_zone_temperature_celsius{zone="3"} 43.800
+router_thermal_zone_temperature_celsius{zone="4"} 45.400
+router_thermal_zone_temperature_celsius{zone="5"} 44.800
+router_thermal_zone_temperature_celsius{zone="6"} 45.400
+# HELP router_nss_accelerated_connections Qualcomm ECM NSS connection gauge.
+# TYPE router_nss_accelerated_connections gauge
+router_nss_accelerated_connections{family="ipv4"} 306
+router_nss_accelerated_connections{family="ipv6"} 173
+# HELP router_nss_transport_accelerated_connections Qualcomm ECM NSS connection gauge.
+# TYPE router_nss_transport_accelerated_connections gauge
+router_nss_transport_accelerated_connections{family="ipv4",protocol="tcp"} 74
+router_nss_transport_accelerated_connections{family="ipv6",protocol="tcp"} 30
+router_nss_transport_accelerated_connections{family="ipv4",protocol="udp"} 232
+router_nss_transport_accelerated_connections{family="ipv6",protocol="udp"} 143
+# HELP router_nss_pending_accelerations Qualcomm ECM NSS connection gauge.
+# TYPE router_nss_pending_accelerations gauge
+router_nss_pending_accelerations{family="ipv4"} 0
+router_nss_pending_accelerations{family="ipv6"} 0
+# HELP router_cpu_frequency_hertz Core frequency in Hz.
+# TYPE router_cpu_frequency_hertz gauge
+router_cpu_frequency_hertz{cpu="0"} 1800000000
+router_cpu_frequency_hertz{cpu="1"} 1800000000
+router_cpu_frequency_hertz{cpu="2"} 1800000000
+router_cpu_frequency_hertz{cpu="3"} 1800000000
+# HELP router_overlay_size_bytes Writable filesystem size.
+# TYPE router_overlay_size_bytes gauge
+router_overlay_size_bytes 21254144
+# HELP router_overlay_avail_bytes Writable filesystem available.
+# TYPE router_overlay_avail_bytes gauge
+router_overlay_avail_bytes 16097280
+# HELP router_collector_errors Read errors during last sample.
+# TYPE router_collector_errors gauge
+router_collector_errors 0
+# HELP router_collector_duration_seconds Elapsed collection time.
+# TYPE router_collector_duration_seconds gauge
+router_collector_duration_seconds 0.002488

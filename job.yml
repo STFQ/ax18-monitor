@@ -1,0 +1,6 @@
+
+  - job_name: ax18-router
+    scrape_interval: 15s
+    scrape_timeout: 3s
+    static_configs:
+      - targets: ['127.0.0.1:19898']

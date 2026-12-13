@@ -1,0 +1,8 @@
+samples 7 intervals [30.001, 30.078, 29.919, 29.991, 30.078, 30.056] mean 30.02
+collection ms avg 1.89 max 2.412 errors max 0.0
+up [('live-studio', '1'), ('ax18-router', '1')]
+scrape_samples_scraped [('live-studio', '854'), ('ax18-router', '124')]
+scrape_duration_seconds [('live-studio', '0.003752625'), ('ax18-router', '0.002127541')]
+ax18_pushes_total [('ax18-router', '7')]
+ax18_snapshot_fresh [('ax18-router', '1')]
+ax18_push_interval_seconds [('ax18-router', '30.056')]

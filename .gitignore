@@ -1,0 +1,24 @@
+# Runtime credentials and host-specific files
+token
+*.key
+*.pem
+.env
+.env.*
+secrets/
+prometheus.before
+prometheus.yml
+*.local
+*.log
+*.bak
+
+# Build products, generated archives and development caches
+/ax18-metrics
+/build/
+.zig-cache/
+zig-cache/
+*.o
+*.zip
+/SHA256SUMS
+__pycache__/
+*.py[cod]
+.DS_Store
