@@ -1,0 +1,15 @@
+# Copy to /etc/ax18-metrics.conf on the AX18, then restart ax18-metrics.
+# Use one literal IPv4 or IPv6 address on br-lan. With no target, LAN probes are disabled.
+# lan_target=192.168.1.20
+# lan_tcp_port=443
+
+# Optional ZeroTier peer node ID (10 lower-case hex digits).
+# zerotier_peer=0123456789
+
+# Optional numeric overrides. Defaults follow LAN DHCP DNS and odhcpd's LAN address selection.
+# dns4=223.5.5.5
+# dns6=fd00::1
+
+# Optional pinned addresses for www.baidu.com. Update if the service rotates the endpoints.
+# baidu4=183.2.172.177
+# baidu6=240e:ff:e020:98c:0:ff:b061:c306

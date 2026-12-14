@@ -493,14 +493,19 @@
         "x": 0,
         "y": 4,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -586,14 +591,19 @@
         "x": 12,
         "y": 4,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -642,13 +652,2538 @@
     },
     {
       "type": "row",
+      "id": 49,
+      "title": "AX18 秒级网络",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 50,
+      "title": "AX18 到公网延迟",
+      "description": "AX18 每秒向两个公网目标各发一个 ICMP 请求。缩放到一小时以内可逐秒查看，较长时间范围显示每个分组的峰值。",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "ax18-seconds-sqlite"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "ax18-seconds-sqlite"
+          },
+          "queryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, MAX(CASE WHEN ali_us >= 0 THEN ali_us / 1000.0 END) AS \"阿里 223.5.5.5\", MAX(CASE WHEN tencent_us >= 0 THEN tencent_us / 1000.0 END) AS \"腾讯 119.29.29.29\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"阿里 223.5.5.5\", \"腾讯 119.29.29.29\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "rawQueryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, MAX(CASE WHEN ali_us >= 0 THEN ali_us / 1000.0 END) AS \"阿里 223.5.5.5\", MAX(CASE WHEN tencent_us >= 0 THEN tencent_us / 1000.0 END) AS \"腾讯 119.29.29.29\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"阿里 223.5.5.5\", \"腾讯 119.29.29.29\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 51,
+      "title": "公网探测未应答",
+      "description": "每秒 1 表示未应答，0 表示已应答，空白表示没有有效观测。超过一小时按分组统计未应答次数。",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "ax18-seconds-sqlite"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "ax18-seconds-sqlite"
+          },
+          "queryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, SUM(CASE WHEN ali_us = -1 THEN 1 WHEN ali_us >= 0 THEN 0 END) AS \"阿里 223.5.5.5\", SUM(CASE WHEN tencent_us = -1 THEN 1 WHEN tencent_us >= 0 THEN 0 END) AS \"腾讯 119.29.29.29\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"阿里 223.5.5.5\", \"腾讯 119.29.29.29\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "rawQueryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, SUM(CASE WHEN ali_us = -1 THEN 1 WHEN ali_us >= 0 THEN 0 END) AS \"阿里 223.5.5.5\", SUM(CASE WHEN tencent_us = -1 THEN 1 WHEN tencent_us >= 0 THEN 0 END) AS \"腾讯 119.29.29.29\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"阿里 223.5.5.5\", \"腾讯 119.29.29.29\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 52,
+      "title": "WAN 每秒吞吐量",
+      "description": "pppoe-wan 字节变化量除以实际采样间隔。较长时间范围显示每个分组的峰值。",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "ax18-seconds-sqlite"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "ax18-seconds-sqlite"
+          },
+          "queryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, MAX(8000.0 * rx_bytes / NULLIF(period_ms, 0)) AS \"下载\", MAX(8000.0 * tx_bytes / NULLIF(period_ms, 0)) AS \"上传\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"下载\", \"上传\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "rawQueryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, MAX(8000.0 * rx_bytes / NULLIF(period_ms, 0)) AS \"下载\", MAX(8000.0 * tx_bytes / NULLIF(period_ms, 0)) AS \"上传\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"下载\", \"上传\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 1,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 53,
+      "title": "WAN 接口丢弃和错误",
+      "description": "来自 pppoe-wan 接口计数器。计数器复位、接口消失或采样间隔异常时留空。",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "ax18-seconds-sqlite"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "ax18-seconds-sqlite"
+          },
+          "queryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, SUM(CASE WHEN period_ms > 0 THEN rx_drop END) AS \"接收丢弃\", SUM(CASE WHEN period_ms > 0 THEN tx_drop END) AS \"发送丢弃\", SUM(CASE WHEN period_ms > 0 THEN rx_err END) AS \"接收错误\", SUM(CASE WHEN period_ms > 0 THEN tx_err END) AS \"发送错误\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"接收丢弃\", \"发送丢弃\", \"接收错误\", \"发送错误\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "rawQueryText": "WITH RECURSIVE bounds(lo, hi, step) AS (\n      SELECT CAST(($__from + 999) / 1000 AS INTEGER), CAST($__to / 1000 AS INTEGER),\n             MAX(1, CAST(($__to - $__from + 3599999) / 3600000 AS INTEGER))\n    ), grid(bucket) AS (\n      SELECT lo / step FROM bounds WHERE lo <= hi\n      UNION ALL SELECT bucket + 1 FROM grid, bounds WHERE bucket < hi / step\n    ), samples AS (\n      SELECT ts / step AS bucket, SUM(CASE WHEN period_ms > 0 THEN rx_drop END) AS \"接收丢弃\", SUM(CASE WHEN period_ms > 0 THEN tx_drop END) AS \"发送丢弃\", SUM(CASE WHEN period_ms > 0 THEN rx_err END) AS \"接收错误\", SUM(CASE WHEN period_ms > 0 THEN tx_err END) AS \"发送错误\" FROM bounds CROSS JOIN router_second\n      WHERE ts BETWEEN lo AND hi GROUP BY ts / step\n    ) SELECT grid.bucket * step AS time, \"接收丢弃\", \"发送丢弃\", \"接收错误\", \"发送错误\" FROM grid CROSS JOIN bounds\n      LEFT JOIN samples ON samples.bucket = grid.bucket ORDER BY time",
+          "queryType": "table",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
+      "id": 28,
+      "title": "网络健康",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "id": 29,
+      "title": "内网",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"lan\"} or on() (4 + 0 * (router_net_lan_configured{job=\"ax18-router\"} == 0))",
+          "legendFormat": "内网",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "中断",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "连续确认中",
+                  "color": "orange"
+                },
+                "3": {
+                  "text": "未知",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "待配置",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 30,
+      "title": "PPPoE",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"pppoe\"}",
+          "legendFormat": "PPPoE",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 4,
+        "y": 36,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "中断",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "连续确认中",
+                  "color": "orange"
+                },
+                "3": {
+                  "text": "未知",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "待配置",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 31,
+      "title": "公网 IPv4",
+      "description": "每个公网地址族使用两家固定 IP HTTPS 服务判断连通性。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"ipv4\"}",
+          "legendFormat": "公网 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 36,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "中断",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "连续确认中",
+                  "color": "orange"
+                },
+                "3": {
+                  "text": "未知",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "待配置",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 32,
+      "title": "公网 IPv6",
+      "description": "每个公网地址族使用两家固定 IP HTTPS 服务判断连通性。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"ipv6\"}",
+          "legendFormat": "公网 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "中断",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "连续确认中",
+                  "color": "orange"
+                },
+                "3": {
+                  "text": "未知",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "待配置",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 33,
+      "title": "IPv4 DNS",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"dns4\"}",
+          "legendFormat": "IPv4 DNS",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 36,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "中断",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "连续确认中",
+                  "color": "orange"
+                },
+                "3": {
+                  "text": "未知",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "待配置",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 34,
+      "title": "IPv6 DNS",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"dns6\"}",
+          "legendFormat": "IPv6 DNS",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 20,
+        "y": 36,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "中断",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "连续确认中",
+                  "color": "orange"
+                },
+                "3": {
+                  "text": "未知",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "待配置",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 35,
+      "title": "内网目标延迟",
+      "description": "AX18 每 3 秒采样。每个点摘要最近 60 秒。请先在 AX18 配置内网目标。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * router_net_ping_rtt_median_seconds{job=\"ax18-router\",target=\"lan\"}",
+          "legendFormat": "中位数",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * router_net_ping_rtt_max_seconds{job=\"ax18-router\",target=\"lan\"}",
+          "legendFormat": "最高",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "1000 * router_net_ping_rtt_change_seconds{job=\"ax18-router\",target=\"lan\"}",
+          "legendFormat": "最大相邻变化",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 2,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 36,
+      "title": "光猫和公网 RTT 峰值",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * router_net_ping_rtt_max_seconds{job=\"ax18-router\",target=\"modem\"}",
+          "legendFormat": "光猫",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * router_net_ping_rtt_max_seconds{job=\"ax18-router\",target=\"alidns4\"}",
+          "legendFormat": "阿里 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "1000 * router_net_ping_rtt_max_seconds{job=\"ax18-router\",target=\"dnspod4\"}",
+          "legendFormat": "腾讯 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "1000 * router_net_ping_rtt_max_seconds{job=\"ax18-router\",target=\"alidns6\"}",
+          "legendFormat": "阿里 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "expr": "1000 * router_net_ping_rtt_max_seconds{job=\"ax18-router\",target=\"baidu6\"}",
+          "legendFormat": "百度 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 2,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 37,
+      "title": "探测丢包率",
+      "description": "分目标显示最近 60 秒，只有已执行的探测进入分母。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * router_net_ping_loss_ratio{job=\"ax18-router\",target=\"lan\"}",
+          "legendFormat": "内网",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "100 * router_net_ping_loss_ratio{job=\"ax18-router\",target=\"modem\"}",
+          "legendFormat": "光猫",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "100 * router_net_ping_loss_ratio{job=\"ax18-router\",target=\"alidns4\"}",
+          "legendFormat": "阿里 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "100 * router_net_ping_loss_ratio{job=\"ax18-router\",target=\"dnspod4\"}",
+          "legendFormat": "腾讯 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "expr": "100 * router_net_ping_loss_ratio{job=\"ax18-router\",target=\"alidns6\"}",
+          "legendFormat": "阿里 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "F",
+          "expr": "100 * router_net_ping_loss_ratio{job=\"ax18-router\",target=\"baidu6\"}",
+          "legendFormat": "百度 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 38,
+      "title": "有效探测样本数",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_ping_samples{job=\"ax18-router\",target=\"lan\"}",
+          "legendFormat": "内网",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "router_net_ping_samples{job=\"ax18-router\",target=\"modem\"}",
+          "legendFormat": "光猫",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "router_net_ping_samples{job=\"ax18-router\",target=\"alidns4\"}",
+          "legendFormat": "阿里 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "router_net_ping_samples{job=\"ax18-router\",target=\"dnspod4\"}",
+          "legendFormat": "腾讯 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "expr": "router_net_ping_samples{job=\"ax18-router\",target=\"alidns6\"}",
+          "legendFormat": "阿里 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "F",
+          "expr": "router_net_ping_samples{job=\"ax18-router\",target=\"baidu6\"}",
+          "legendFormat": "百度 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 39,
+      "title": "DNS 查询耗时",
+      "description": "IPv4 和 IPv6 解析器各查 A、AAAA。超时会显示在状态图。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * router_net_dns_duration_seconds{job=\"ax18-router\"}",
+          "legendFormat": "DNS {{resolver}} · {{type}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 60,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 40,
+      "title": "普通域名访问分阶段耗时",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * router_net_https_phase_seconds{job=\"ax18-router\",target=\"domain4\"}",
+          "legendFormat": "IPv4 · {{phase}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * router_net_https_phase_seconds{job=\"ax18-router\",target=\"domain6\"}",
+          "legendFormat": "IPv6 · {{phase}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 60,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "pointSize": 4,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "state-timeline",
+      "id": 41,
+      "title": "中断和恢复",
+      "description": "内网连续三轮失败约 6–9 秒确认为中断。公网与 DNS 连续三轮失败约 20–30 秒确认。PPPoE 按会话状态。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"lan\"} or on() (4 + 0 * (router_net_lan_configured{job=\"ax18-router\"} == 0))",
+          "legendFormat": "内网",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"pppoe\"}",
+          "legendFormat": "PPPoE",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"ipv4\"}",
+          "legendFormat": "公网 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"ipv6\"}",
+          "legendFormat": "公网 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"dns4\"}",
+          "legendFormat": "IPv4 DNS",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "F",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"dns6\"}",
+          "legendFormat": "IPv6 DNS",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "G",
+          "expr": "router_net_state{job=\"ax18-router\",check=\"lan_tcp\"}",
+          "legendFormat": "内网 TCP",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "中断",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "连续确认中",
+                  "color": "orange"
+                },
+                "3": {
+                  "text": "未知",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "待配置",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "state-timeline",
+      "id": 42,
+      "title": "HTTPS 各目标结果",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_https_stage{job=\"ax18-router\",target=\"alidns4\"}",
+          "legendFormat": "阿里固定 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "router_net_https_stage{job=\"ax18-router\",target=\"baidu4\"}",
+          "legendFormat": "百度固定 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "router_net_https_stage{job=\"ax18-router\",target=\"alidns6\"}",
+          "legendFormat": "阿里固定 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "router_net_https_stage{job=\"ax18-router\",target=\"baidu6\"}",
+          "legendFormat": "百度固定 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "expr": "router_net_https_stage{job=\"ax18-router\",target=\"domain4\"}",
+          "legendFormat": "域名访问 IPv4",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "F",
+          "expr": "router_net_https_stage{job=\"ax18-router\",target=\"domain6\"}",
+          "legendFormat": "域名访问 IPv6",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "成功",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DNS 失败",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "TCP 失败",
+                  "color": "red"
+                },
+                "3": {
+                  "text": "TLS 失败",
+                  "color": "red"
+                },
+                "4": {
+                  "text": "HTTP 异常",
+                  "color": "red"
+                },
+                "5": {
+                  "text": "探测错误",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "state-timeline",
+      "id": 43,
+      "title": "DNS 各查询结果",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_dns_status{job=\"ax18-router\"}",
+          "legendFormat": "DNS {{resolver}} · {{type}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 80,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "成功",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "超时或不可达",
+                  "color": "red"
+                },
+                "2": {
+                  "text": "响应错误",
+                  "color": "red"
+                },
+                "3": {
+                  "text": "缺少记录",
+                  "color": "orange"
+                },
+                "4": {
+                  "text": "探测错误",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "state-timeline",
+      "id": 44,
+      "title": "接入和路由状态",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_link_up{job=\"ax18-router\",link=\"wan_carrier\"}",
+          "legendFormat": "WAN 物理链路",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "router_net_link_up{job=\"ax18-router\",link=\"modem\"}",
+          "legendFormat": "光猫管理地址",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "router_net_link_up{job=\"ax18-router\",link=\"ipv4_default\"}",
+          "legendFormat": "IPv4 默认路由",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "router_net_link_up{job=\"ax18-router\",link=\"ipv6_default\"}",
+          "legendFormat": "IPv6 默认路由",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "expr": "router_net_link_up{job=\"ax18-router\",link=\"ipv6_prefix\"}",
+          "legendFormat": "IPv6 委派前缀",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 90,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "不可达",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "正常",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "state-timeline",
+      "id": 45,
+      "title": "ZeroTier 对端路径",
+      "description": "由 AX18 读取对端直连或中继状态。Mac 上报新鲜度仍在页首。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_zerotier_peer_mode{job=\"ax18-router\"}",
+          "legendFormat": "Mac 对端",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 90,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "无路径",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "直连",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "中继",
+                  "color": "orange"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "table",
+      "id": 46,
+      "title": "最近的网络中断",
+      "description": "每项保留最近四次。slot 0 是最近一次。恢复为空表示尚未观测到恢复。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * router_net_outage_start_timestamp_seconds{job=\"ax18-router\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code",
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * (router_net_outage_end_timestamp_seconds{job=\"ax18-router\"} > 0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code",
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "router_net_outage_duration_seconds{job=\"ax18-router\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 100,
+        "w": 16,
+        "h": 8
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "开始",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "开始"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "恢复"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "时长"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "job": true,
+              "instance": true
+            },
+            "renameByName": {
+              "check": "检测项",
+              "slot": "最近序号",
+              "Value #A": "开始",
+              "Value #B": "恢复",
+              "Value #C": "时长"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "id": 47,
+      "title": "PPPoE 重连次数",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "router_net_pppoe_reconnects_total{job=\"ax18-router\"}",
+          "legendFormat": "当前进程",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 100,
+        "w": 8,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#63B9F5"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 48,
+      "title": "ZeroTier 对端延迟",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "live-studio-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * router_net_zerotier_peer_latency_seconds{job=\"ax18-router\"}",
+          "legendFormat": "估算 RTT",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "live-studio-prometheus"
+          },
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 104,
+        "w": 8,
+        "h": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#63B9F5"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "row",
       "id": 9,
       "title": "系统资源",
       "collapsed": false,
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 108,
         "w": 24,
         "h": 1
       }
@@ -678,16 +3213,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 109,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -784,16 +3324,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 13,
+        "y": 109,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -889,16 +3434,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 119,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -970,16 +3520,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 21,
+        "y": 119,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1051,16 +3606,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 129,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1144,16 +3704,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 29,
+        "y": 129,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1208,7 +3773,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 37,
+        "y": 139,
         "w": 24,
         "h": 1
       }
@@ -1238,16 +3803,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 140,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1331,16 +3901,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 38,
+        "y": 140,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1412,16 +3987,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 150,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1505,16 +4085,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 46,
+        "y": 150,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1586,16 +4171,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 160,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1667,16 +4257,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 54,
+        "y": 160,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1731,7 +4326,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 62,
+        "y": 170,
         "w": 24,
         "h": 1
       }
@@ -1761,16 +4356,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 171,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1842,16 +4442,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 63,
+        "y": 171,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -1923,16 +4528,21 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 71,
+        "y": 181,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -2016,16 +4626,21 @@
       ],
       "gridPos": {
         "x": 12,
-        "y": 71,
+        "y": 181,
         "w": 12,
-        "h": 8
+        "h": 10
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
+          "displayMode": "table",
           "placement": "bottom",
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max",
+            "min"
+          ]
         },
         "tooltip": {
           "mode": "multi",
@@ -2073,5 +4688,5 @@
       }
     }
   ],
-  "description": "每 30 秒经 ZeroTier 上报。吞吐量和 CPU 采用两分钟滑动窗口，网络接口不可叠加。"
+  "description": "AX18 每 30 秒经 ZeroTier 上报。秒级网络图保留采样时间，常规吞吐量和 CPU 图采用两分钟窗口。"
 }

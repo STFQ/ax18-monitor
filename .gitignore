@@ -7,6 +7,9 @@ token
 secrets/
 prometheus.before
 prometheus.yml
+ax18-metrics.conf
+*.sqlite
+*.sqlite-*
 *.local
 *.log
 *.bak

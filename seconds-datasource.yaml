@@ -1,0 +1,11 @@
+apiVersion: 1
+datasources:
+  - name: AX18 Seconds SQLite
+    uid: ax18-seconds-sqlite
+    type: frser-sqlite-datasource
+    access: proxy
+    editable: false
+    jsonData:
+      path: /Users/cavalier/Library/Application Support/AX18 Monitor/seconds.sqlite
+      pathOptions: mode=ro
+      attachLimit: 0
