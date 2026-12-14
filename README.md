@@ -1,8 +1,10 @@
 # AX18 路由器性能监控
 
-[打开本机 Grafana 看板](http://127.0.0.1:3308/d/ax18-router-performance/ax18-c2b7-e8b7af-e794b1-e599a8-e680a7-e883bd) · [开发指南](docs/development.md) · [指标与协议](docs/metrics.md) · [运维与回退](docs/operations.md) · [网络健康与内网目标配置](docs/network-health.md)
+**路由器端采集器使用 C 编写。** [采集器入口](agent.c) · [网络探测](network_probe.c) · [秒级 WAN 采样](second_sample.c)
 
-本项目在 QWRT AX18 上用静态 C 程序采集性能数据，每 30 秒通过 ZeroTier 发送到 Mac。常规指标保留最近一次有效快照，公网探测和 WAN 接口的秒级数据写入本机 SQLite。[AX18 秒级网络监控](docs/seconds.md)
+采集器在 QWRT AX18 上运行，每 30 秒通过 ZeroTier 将性能数据发送到 Mac。常规指标保留最近一次有效快照，公网探测和 WAN 接口的秒级数据写入本机 SQLite。[AX18 秒级网络监控](docs/seconds.md)
+
+[打开本机 Grafana 看板](http://127.0.0.1:3308/d/ax18-router-performance/ax18-c2b7-e8b7af-e794b1-e599a8-e680a7-e883bd) · [开发指南](docs/development.md) · [指标与协议](docs/metrics.md) · [运维与回退](docs/operations.md) · [网络健康与内网目标配置](docs/network-health.md)
 
 ```text
 AX18 10.147.20.97    →  Mac 10.147.20.205:19897/push
